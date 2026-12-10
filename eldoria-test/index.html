@@ -813,10 +813,18 @@ function swordModel(it){
  return g;
 }
 function shieldModel(it){let g=new T.Group(),rare=it.rarity,metal=steel(rare?0x9caebd:0x8b6846),rim=steel(rare?0xcfb16b:0x8e8c82),cloth=new T.MeshStandardMaterial({color:0x254d82,roughness:.8});let sh=new T.Shape();sh.moveTo(-.25,.25);sh.lineTo(.25,.25);sh.lineTo(.23,-.12);sh.lineTo(0,-.34);sh.lineTo(-.23,-.12);sh.closePath();let geo=new T.ExtrudeGeometry(sh,{depth:.055,bevelEnabled:true,bevelSize:.025,bevelThickness:.016,bevelSegments:1});mesh(geo,metal,g,0,0,0);let q=mesh(new T.ShapeGeometry(sh),cloth,g,0,0,.075);q.scale.setScalar(.78);mesh(new T.OctahedronGeometry(.087),rim,g,0,.02,.105);for(let x of [-.17,.17])for(let y of [-.10,.17])mesh(new T.SphereGeometry(.027,6,5),rim,g,x,y,.08);return g}
+
+function previewClassWeapon(job,it){let g=new T.Group(),metal=steel(0xb7c4c9),gold=steel(0xd0a868),wood=new T.MeshStandardMaterial({color:0x71513a,roughness:.92}),gem=new T.MeshStandardMaterial({color:job==='priest'?0xffdda1:job==='shaman'?0x71d3a9:0x8db8ff,emissive:job==='priest'?0xf2bc59:0x4284c5,emissiveIntensity:.75});
+ if(['mage','priest','shaman'].includes(job)){mesh(new T.CylinderGeometry(.035,.045,1.05,9),wood,g,0,.33,0);mesh(new T.CylinderGeometry(.06,.05,.15,9),gold,g,0,.89,0);mesh(new T.OctahedronGeometry(.15),gem,g,0,1.04,0);let r=mesh(new T.TorusGeometry(.20,.022,6,24),gold,g,0,1.04,0);return g}
+ if(job==='hunter'){let bow=mesh(new T.TorusGeometry(.38,.045,7,28,Math.PI),wood,g,0,.25,0);bow.rotation.z=-Math.PI*.5;beam(g,gold,[0,-.13,0],[0,.63,0],.014);return g}
+ if(job==='berserker'){mesh(new T.CylinderGeometry(.04,.04,.68,9),wood,g,0,.20,0);let sh=new T.Shape();sh.moveTo(0,.37);sh.lineTo(.22,.31);sh.lineTo(.35,.52);sh.lineTo(.29,.74);sh.lineTo(0,.61);sh.closePath();let geo=new T.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:false});geo.translate(0,0,-.035);mesh(geo,metal,g,0,0,0);mesh(new T.OctahedronGeometry(.063),gold,g,0,.54,.055);return g}
+ if(job==='rogue'){g=swordModel(it);g.scale.setScalar(.60);return g}
+ return swordModel(it);
+}
 function wristFor(side){if(!model)return null;let result=null;model.traverse(o=>{if(o.isBone&&o.name.toLowerCase().replace(/[^a-z]/g,'')==='wrist'+side)result=o});return result}
 function attachGear(g,side,isShield){
  let wrist=wristFor(side);
- if(wrist){model.updateMatrixWorld(true);let worldScale=wrist.getWorldScale(new T.Vector3());let k=1/Math.max(.00001,Math.abs(worldScale.x));wrist.add(g);g.scale.setScalar(k);g.position.set(0,.085*k,0);if(isShield){g.rotation.set(0,Math.PI*.5,0);g.position.z=.09*k}else{g.rotation.set(Math.PI*.5,0,0);g.position.z=.025*k}}
+ if(wrist){model.updateMatrixWorld(true);let worldScale=wrist.getWorldScale(new T.Vector3());let k=1/Math.max(.00001,Math.abs(worldScale.x));wrist.add(g);g.scale.multiplyScalar(k);g.position.set(0,.085*k,0);if(isShield){g.rotation.set(0,Math.PI*.5,0);g.position.z=.09*k}else{g.rotation.set(Math.PI*.5,0,0);g.position.z=.025*k}}
  else if(!model){let arm=fallback.userData.rig.arms[side==='r'?1:0];arm.add(g);g.position.set(0,-.60,.065);g.rotation.set(isShield?0:-Math.PI*.65,0,0)}
  else{visual.add(g);g.position.set(side==='r'?.43:-.43,.95,.15);g.rotation.x=-.5}
  gearAttachments.push(g);
@@ -829,7 +837,7 @@ function recolorCharacter(){
 function refreshGear(){
  ensureRaceFallback();let signature=JSON.stringify(state.equipment)+'|'+[state.race,state.gender,state.job,state.skinTone,state.hairTone,state.eyeTone,state.hairStyle].join('/')+'|'+(model?loadedGender+loadedVariant:'fallback');if(gearSignature===signature)return;gearSignature=signature;clearGear();
  let weapon=items[state.equipment.weapon],shield=items[state.equipment.offhand],armor=items[state.equipment.chest];let f=fallback.userData.rig;let rd=raceData[state.race]||raceData.human;f.armorMat.color.set(rd.metal);if(armor&&armor.rarity===1)f.armorMat.color.lerp(new T.Color(0x9f8465),.40);if(armor&&armor.rarity>=2)f.armorMat.color.multiplyScalar(1.12);
- recolorCharacter();if(weapon)attachGear(swordModel(weapon),'r',false);if(shield)attachGear(shieldModel(shield),'l',true);renderer.shadowMap.needsUpdate=true;
+ recolorCharacter();if(weapon)attachGear(profileDraft&&state.job!=='warrior'?previewClassWeapon(state.job,weapon):swordModel(weapon),'r',false);if(shield||profileDraft&&state.job==='guardian')attachGear(shieldModel(shield||items.woodenShield),'l',true);renderer.shadowMap.needsUpdate=true;
 }
 function visualEquipment(){refreshGear();if(running&&state.race==='human'&&state.hairStyle===0&&armorVariant(state.gender)!==loadedVariant&&requestedVariant!==state.gender+'/'+armorVariant(state.gender))loadModel(state.gender);}
 function animateFallback(now,moving){if(model)return;let rig=fallback.userData.rig,t=now*.001,swing=moving?Math.sin(t*10)*.46:Math.sin(t*2)*.035;let attack=now<animLock?Math.sin(clamp((animLock-now)/600,0,1)*Math.PI):0;for(let i=0;i<2;i++){let k=i?1:-1;rig.legs[i].rotation.x=swing*k;rig.arms[i].rotation.x=-swing*k+(i===1?-attack*1.35:0);rig.arms[i].rotation.z=k*.08+(i===1?attack*.55:0)}if(raceTail)raceTail.rotation.y=Math.sin(t*3)*.26;}
@@ -910,7 +918,7 @@ function renderRoster(){let list=$('rosterList');list.replaceChildren();$('roste
 
 function makeOptionSelect(id,names,value){let el=$(id);el.replaceChildren();names.forEach((name,i)=>{let o=document.createElement('option');o.value=String(i);o.textContent=name;el.append(o)});el.value=String(value)}
 function renderCreatorOptions(){let chooser=$('raceChooser');chooser.replaceChildren();for(let [key,rd] of Object.entries(raceData)){let b=document.createElement('button');b.className='raceChoice'+(key===state.race?' active':'');let symbol=document.createElement('span');symbol.className='raceSymbol';symbol.textContent=rd.symbol;symbol.style.color='#'+rd.metal.toString(16).padStart(6,'0');let name=document.createElement('span');name.textContent=rd.plural;b.append(symbol,name);b.onclick=()=>{state.race=key;if(!allowedClass(key,state.job))state.job='warrior';state.skinTone=state.hairTone=state.eyeTone=state.hairStyle=0;state.hp=stats().hp;gearSignature='';refreshGear();loadModel(state.gender);renderRoster()};chooser.append(b)}
- let cc=$('classChooser');cc.replaceChildren();for(let [key,c] of Object.entries(classData)){let b=document.createElement('button');b.className='classChoice'+(key===state.job?' active':'');b.textContent=c.symbol+' '+c.name;b.disabled=!allowedClass(state.race,key);b.title=b.disabled?'Für dieses Volk nicht verfügbar':c.role;b.onclick=()=>{state.job=key;renderRoster()};cc.append(b)}
+ let cc=$('classChooser');cc.replaceChildren();for(let [key,c] of Object.entries(classData)){let b=document.createElement('button');b.className='classChoice'+(key===state.job?' active':'');b.textContent=c.symbol+' '+c.name;b.disabled=!allowedClass(state.race,key);b.title=b.disabled?'Für dieses Volk nicht verfügbar':c.role;b.onclick=()=>{state.job=key;gearSignature='';refreshGear();renderRoster()};cc.append(b)}
  $('classInfo').textContent=classData[state.job].role+(state.job==='warrior'?' · Spielbar':' · Vorschau; Fähigkeiten folgen');
  $('creatorStatus').textContent=state.job==='warrior'?'Alle Völker starten für diese Alpha in Sonnenhain.':'Diese Klasse kann angesehen werden; spielbar ist derzeit der Krieger.';
  $('play').disabled=state.job!=='warrior';
