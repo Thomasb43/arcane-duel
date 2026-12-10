@@ -734,7 +734,7 @@ function animation(kind){
 
 const characterCache=new Map();
 async function loadModel(gender){
- const variant=armorVariant(gender),key=gender+'/'+variant;if(model&&loadedGender===gender&&loadedVariant===variant)return;if(requestedVariant===key)return;const token=++loadToken;requestedVariant=key;
+ const variant=armorVariant(gender),key=gender+'/'+variant;if(model&&loadedGender===gender&&loadedVariant===variant){if(requestedVariant&&requestedVariant!==key){loadToken++;requestedVariant=''}return}if(requestedVariant===key)return;const token=++loadToken;requestedVariant=key;
  const url='https://raw.githubusercontent.com/LuanDucate/Ducz.CharacterCreator/fcd215b58eec5c9ed97d0ba5f696d0e7dc085e08/public/models/'+key+'.glb';
  try{if(!characterCache.has(key))characterCache.set(key,new GLTFLoader().loadAsync(url).catch(e=>{characterCache.delete(key);throw e}));let gltf=await characterCache.get(key);if(token!==loadToken)return;
  let next=cloneRig(gltf.scene);next.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(next),size=bb.getSize(new T.Vector3()),k=1.85/Math.max(.01,size.y);if(!Number.isFinite(k))throw Error('Modellabmessungen');
