@@ -23,7 +23,7 @@ export function createWorldOnline({snapshot,onRows,onStatus}){
    if(snapshot()?.zone!==p.zone){empty();return;}
    failures=0;onRows(rows||[]);setStatus('Online · '+(rows?.length||0)+' andere Spieler',true);
   }catch(e){if(epoch!==generation||!enabled)return;failures++;empty();setStatus('Online · Verbindungsfehler: '+(e.message||'Unbekannt'));if(failures>=3){enabled=false;clearInterval(timer);timer=null;await removeOwn();setStatus('Offline · Verbindung unterbrochen. Erneut verbinden.');}}
-  finally{busy=false;}
+  finally{if(!enabled)await removeOwn();busy=false;}
  }
  async function start(){
   if(enabled||starting||busy)return false;starting=true;setStatus('Verbindung wird aufgebaut …');
