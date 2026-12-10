@@ -140,3 +140,8 @@ button,input,select{border-radius:5px;border-color:#96774a;background:linear-gra
 #panel select option{background:#192a37;color:#f3e7cb;}
 #panel select:disabled{opacity:.68;}
 @media (orientation:portrait){#panel #gender{min-height:34px;}#panel select{font-size:14px;}}
+
+/* Alpha 5.2.2: see the shared WebGL surface through the preview window. */
+#previewViewport,#rpgPreview{background:transparent!important;isolation:auto;}
+#panel #gender{box-sizing:border-box;height:38px;min-height:38px;padding:4px 8px;line-height:normal;font-size:13px;}
+@media (orientation:portrait){#panel #gender{height:42px;min-height:42px;font-size:14px;}}
