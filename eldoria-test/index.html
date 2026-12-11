@@ -1,14 +1,14 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>World of Eldoria – Alpha 5.7.1</title><link rel="stylesheet" href="./eldoria-style-43.css?v=5.4.0"></head><body>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>World of Eldoria – Alpha 5.7.2</title><link rel="stylesheet" href="./eldoria-style-43.css?v=5.4.0"></head><body>
 
 <div id="start">
- <div id="titleScreen"><svg id="titleCrest" viewBox="0 0 90 90" aria-hidden="true"><path d="M45 3 81 20 75 58 45 85 15 58 9 20Z" fill="#192d43" stroke="#e1ba76" stroke-width="3"/><path d="M45 14 49 35 73 25 61 46 69 60 49 53 45 75 40 53 21 60 29 46 17 25 41 35Z" fill="#e1ba76"/><path d="M45 26 45 66" stroke="#8e692f" stroke-width="2"/></svg><h1>WORLD OF<br>ELDORIA</h1><div class="subtitle">DIE LEGENDE BEGINNT</div><button id="titleEnter">Charakterauswahl</button><div id="titleFooter">ALPHA 5.7.1 · ANIMIERTE VOLKSMODELLE</div></div>
+ <div id="titleScreen"><svg id="titleCrest" viewBox="0 0 90 90" aria-hidden="true"><path d="M45 3 81 20 75 58 45 85 15 58 9 20Z" fill="#192d43" stroke="#e1ba76" stroke-width="3"/><path d="M45 14 49 35 73 25 61 46 69 60 49 53 45 75 40 53 21 60 29 46 17 25 41 35Z" fill="#e1ba76"/><path d="M45 26 45 66" stroke="#8e692f" stroke-width="2"/></svg><h1>WORLD OF<br>ELDORIA</h1><div class="subtitle">DIE LEGENDE BEGINNT</div><button id="titleEnter">Charakterauswahl</button><div id="titleFooter">ALPHA 5.7.2 · ANIMIERTE VOLKSMODELLE</div></div>
  <div id="characterScreen"><div id="characterHeader"><h2>Deine Helden</h2><button id="titleBack">Zurück zum Titel</button></div>
  <div class="charPane"><h3 id="rosterHeading">Charakterauswahl</h3><div id="raceChooser"></div><div id="raceFacts"></div><div id="rosterCount"></div><div id="rosterList"></div><button id="newCharacter">＋ Neuer Charakter</button></div>
  <div id="previewColumn"><div id="previewName">Aldric</div><div id="previewClass">Mensch · Krieger · Stufe 1</div><div id="previewViewport"></div><div id="previewControls"><button id="previewMinus">−</button><button id="previewReset">↻</button><button id="previewPlus">＋</button></div><div id="previewHint">Wischen zum Drehen · 3D-Vorschau</div></div>
  <div id="panel"><h3 id="profileHeading">Charakterdetails</h3><label for="name">Name</label><input id="name" maxlength="20" placeholder="Charaktername" value="Aldric"><label for="gender">Geschlecht</label><select id="gender"><option value="Male">Männlich</option><option value="Female">Weiblich</option></select><div id="creatorFields"><label>Klasse</label><div id="classChooser"></div><div id="classInfo"></div><div id="appearanceControls"><label id="skinLabel">Haut / Fell<select id="skinTone"></select></label><label id="hairLabel">Haar / Mähne<select id="hairTone"></select></label><label>Augenfarbe<select id="eyeTone"></select></label><label>Stil<select id="hairStyle"></select></label></div><div id="creatorStatus"></div></div><div id="profileFacts"></div>
  <div id="qualityRow"><label>Grafikqualität<select id="qualitySelect"><option value="auto">Automatisch</option><option value="low">Flüssig</option><option value="medium">Ausgewogen</option><option value="high">Hoch</option></select></label><label>Bildrate<select id="fpsSelect"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label></div>
  <button id="play" disabled>3D-Welt wird geladen …</button><button id="cancelCharacter" style="display:none">Abbrechen</button><p id="load">Grafikengine wird geladen …</p><div class="assetNotes"><span id="worldAssetStatus">Landschaftsmodelle werden geladen …</span><br><span id="wolfAssetStatus">Wolfsmodell wird geladen …</span><br>KayKit & Quaternius · CC0</div></div></div></div>
-<div id="hud"><div id="zoneLabel">Sonnenhain</div><div id="fpsReadout">Grafik wird eingestellt …</div><div id="damageFlash"></div><div id="look"></div><div id="stats"><strong id="playerName">Aldric</strong> · St. <span id="level">1</span><div class="bar"><i id="hp"></i></div><span id="hptext">100 / 100 LP</span><div class="bar"><i id="rage" style="background:#d64e3c;width:0%"></i></div><small><span id="resourceLabel">Wut</span> <span id="ragetext">0</span> · Gold <span id="gold">0</span></small></div><button id="worldClock" title="Test: 6 Spielstunden vorspulen">☀ 10:00</button><button id="worldWeather" title="Test: Wetter wechseln">☀ Klar</button><button id="soundToggle">♪ Ton aus</button><div id="cameraControls" aria-label="Kameraabstand"><button id="cameraNear" aria-label="Kamera näher" title="Kamera näher">＋</button><button id="cameraFar" aria-label="Kamera weiter weg" title="Kamera weiter weg">−</button><button id="cameraDefault" aria-label="Kameraabstand zurücksetzen" title="Kameraabstand zurücksetzen">↻</button></div><div id="quest"><b id="questTitle">Quest: Wölfe am Waldrand</b><div id="qtext">Sprich mit Wachhauptmann Aldren.</div><div id="sideQuestHUD" style="color:#a7e1d3;font-size:10px;margin-top:3px"></div></div><div id="target"><b id="targetName">Waldwolf</b><div class="bar"><i id="thp" style="background:#d95349"></i></div><small id="targetHP"></small></div><div id="guardStatus"></div><div id="bossMechanic"></div><div id="msg"></div><button id="menu">Menü</button><button id="bagButton">🎒 Inventar</button><button id="mountButton" aria-label="Reittier" title="Reittier ab Stufe 10">♞ St. 10</button><div id="map" role="button" tabindex="0" aria-label="Weltkarte öffnen" title="Weltkarte öffnen"><div id="mapDot"></div><span class="mapHint">Karte</span></div><div id="stick"><div id="knob"></div></div><button id="interact">Mit Aldren sprechen</button><button id="merchantButton">Mit Händler sprechen</button><button id="gatherButton">Sammeln</button><button id="sideQuestAction" style="position:absolute;left:50%;bottom:20%;transform:translateX(-50%);display:none;z-index:18;background:#204f48;border:1px solid #9bddbc;max-width:48%;font-size:12px;padding:8px">Questziel</button><button id="worldEventButton" aria-label="Weltereignis abschließen">Vorräte bergen</button><button id="portalButton">Waldtempel betreten</button><div id="dungeonChoice" role="dialog" aria-label="Dungeon Schwierigkeit"><div id="dungeonChoiceInner"><h2 id="dungeonChoiceTitle">Dungeon</h2><p>Wähle die Schwierigkeit</p><div id="dungeonChoiceOptions"></div><button id="dungeonChoiceClose">Abbrechen</button></div></div><div id="travelPanel"><select id="travelSelect" aria-label="Reiseziel"></select><button id="travelButton">Reisen</button></div><div id="actions"><button id="hit"><b>⚔</b>Hieb</button><button id="charge"><b>➤</b>Sturm</button><button id="cleave"><b>⚒</b>Spalt</button><button id="spin"><b>✴</b>Wirbel</button><button id="shout"><b>⚑</b>Ruf</button><button id="thunder"><b>ϟ</b>Donner</button><button id="execute"><b>†</b>Richten</button><button id="titan"><b>◆</b>Titan</button><button id="jump"><b>↑</b>Sprung</button><button id="heal"><b>✚</b>Trank</button></div><div id="bottom"><div class="bar" id="xp"><i id="xpfill"></i></div><span id="xptext">0 / 180 EP</span> · Alpha 5.7.1</div></div><div id="rpgOverlay"><div id="rpgWindow"><div id="rpgHeader"><strong id="rpgTitle">Ausrüstung & Inventar</strong><span id="rpgGold"></span><button id="rpgClose">✕ Schließen</button></div><div id="rpgTabs"><button id="tabBag">Inventar</button><button id="tabQuest">Quests</button><button id="tabTalent">Talente</button><button id="tabShop">Händler</button><button id="tabMount">Reittiere</button><button id="tabProfession">Berufe</button><button id="tabWorld">Weltkarte</button></div><div id="rpgBody"><div class="rpgCol"><h3>Ausrüstung · 16 Plätze</h3><div id="rpgStats"></div><div id="rpgPreview" title="3D-Charaktervorschau"></div><div id="equipGrid"></div></div><div class="rpgCol"><h3 id="bagHeading">Rucksack</h3><div id="bagGrid"></div><div id="shopGrid"></div></div><div class="rpgCol" id="rpgDetailCol"><h3>Gegenstand</h3><div id="itemDetail">Tippe einen Gegenstand an.</div></div></div><div id="questJournal"></div><div id="talentPanel"></div><div id="mountPanel"></div><div id="professionPanel"></div><div id="worldPanel"></div></div></div><div id="orient">Für beste Bedienung Handy quer halten.</div><div id="error"></div>
+<div id="hud"><div id="zoneLabel">Sonnenhain</div><div id="fpsReadout">Grafik wird eingestellt …</div><div id="damageFlash"></div><div id="look"></div><div id="stats"><strong id="playerName">Aldric</strong> · St. <span id="level">1</span><div class="bar"><i id="hp"></i></div><span id="hptext">100 / 100 LP</span><div class="bar"><i id="rage" style="background:#d64e3c;width:0%"></i></div><small><span id="resourceLabel">Wut</span> <span id="ragetext">0</span> · Gold <span id="gold">0</span></small></div><button id="worldClock" title="Test: 6 Spielstunden vorspulen">☀ 10:00</button><button id="worldWeather" title="Test: Wetter wechseln">☀ Klar</button><button id="soundToggle">♪ Ton aus</button><div id="cameraControls" aria-label="Kameraabstand"><button id="cameraNear" aria-label="Kamera näher" title="Kamera näher">＋</button><button id="cameraFar" aria-label="Kamera weiter weg" title="Kamera weiter weg">−</button><button id="cameraDefault" aria-label="Kameraabstand zurücksetzen" title="Kameraabstand zurücksetzen">↻</button></div><div id="quest"><b id="questTitle">Quest: Wölfe am Waldrand</b><div id="qtext">Sprich mit Wachhauptmann Aldren.</div><div id="sideQuestHUD" style="color:#a7e1d3;font-size:10px;margin-top:3px"></div></div><div id="target"><b id="targetName">Waldwolf</b><div class="bar"><i id="thp" style="background:#d95349"></i></div><small id="targetHP"></small></div><div id="guardStatus"></div><div id="bossMechanic"></div><div id="msg"></div><button id="menu">Menü</button><button id="bagButton">🎒 Inventar</button><button id="mountButton" aria-label="Reittier" title="Reittier ab Stufe 10">♞ St. 10</button><div id="map" role="button" tabindex="0" aria-label="Weltkarte öffnen" title="Weltkarte öffnen"><div id="mapDot"></div><span class="mapHint">Karte</span></div><div id="stick"><div id="knob"></div></div><button id="interact">Mit Aldren sprechen</button><button id="merchantButton">Mit Händler sprechen</button><button id="gatherButton">Sammeln</button><button id="sideQuestAction" style="position:absolute;left:50%;bottom:20%;transform:translateX(-50%);display:none;z-index:18;background:#204f48;border:1px solid #9bddbc;max-width:48%;font-size:12px;padding:8px">Questziel</button><button id="worldEventButton" aria-label="Weltereignis abschließen">Vorräte bergen</button><button id="portalButton">Waldtempel betreten</button><div id="dungeonChoice" role="dialog" aria-label="Dungeon Schwierigkeit"><div id="dungeonChoiceInner"><h2 id="dungeonChoiceTitle">Dungeon</h2><p>Wähle die Schwierigkeit</p><div id="dungeonChoiceOptions"></div><button id="dungeonChoiceClose">Abbrechen</button></div></div><div id="travelPanel"><select id="travelSelect" aria-label="Reiseziel"></select><button id="travelButton">Reisen</button></div><div id="actions"><button id="hit"><b>⚔</b>Hieb</button><button id="charge"><b>➤</b>Sturm</button><button id="cleave"><b>⚒</b>Spalt</button><button id="spin"><b>✴</b>Wirbel</button><button id="shout"><b>⚑</b>Ruf</button><button id="thunder"><b>ϟ</b>Donner</button><button id="execute"><b>†</b>Richten</button><button id="titan"><b>◆</b>Titan</button><button id="jump"><b>↑</b>Sprung</button><button id="heal"><b>✚</b>Trank</button></div><div id="bottom"><div class="bar" id="xp"><i id="xpfill"></i></div><span id="xptext">0 / 180 EP</span> · Alpha 5.7.2</div></div><div id="rpgOverlay"><div id="rpgWindow"><div id="rpgHeader"><strong id="rpgTitle">Ausrüstung & Inventar</strong><span id="rpgGold"></span><button id="rpgClose">✕ Schließen</button></div><div id="rpgTabs"><button id="tabBag">Inventar</button><button id="tabQuest">Quests</button><button id="tabTalent">Talente</button><button id="tabShop">Händler</button><button id="tabMount">Reittiere</button><button id="tabProfession">Berufe</button><button id="tabWorld">Weltkarte</button></div><div id="rpgBody"><div class="rpgCol"><h3>Ausrüstung · 16 Plätze</h3><div id="rpgStats"></div><div id="rpgPreview" title="3D-Charaktervorschau"></div><div id="equipGrid"></div></div><div class="rpgCol"><h3 id="bagHeading">Rucksack</h3><div id="bagGrid"></div><div id="shopGrid"></div></div><div class="rpgCol" id="rpgDetailCol"><h3>Gegenstand</h3><div id="itemDetail">Tippe einen Gegenstand an.</div></div></div><div id="questJournal"></div><div id="talentPanel"></div><div id="mountPanel"></div><div id="professionPanel"></div><div id="worldPanel"></div></div></div><div id="orient">Für beste Bedienung Handy quer halten.</div><div id="error"></div>
 <script>window.addEventListener('error',e=>{let el=document.getElementById('error');el.style.display='block';el.textContent='Fehler: '+(e.message||'Grafik konnte nicht geladen werden');});setTimeout(()=>{if(document.getElementById('play').disabled)document.getElementById('load').textContent='Wenn die Engine nicht lädt, bitte Safari mit Internetverbindung neu öffnen.'},15000)</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script type="module">
@@ -2161,26 +2161,26 @@ function heroGearBasis(kind,side,job){
  if(kind==='axe'){y=gearVector([k*.08,-.88,.46]).normalize();x=gearVector([k*.78,-.46,-.34]);x.addScaledVector(y,-x.dot(y)).normalize();z=new T.Vector3().crossVectors(x,y).normalize();}
  else if(kind==='shield'){z=gearVector([k*.34,.02,.94]).normalize();y=gearVector([k*.13,1,.05]);y.addScaledVector(z,-y.dot(z)).normalize();x=new T.Vector3().crossVectors(y,z).normalize();}
  else if(kind==='bow'){y=gearVector([k*.07,.99,.10]).normalize();x=gearVector([k*.30,0,.95]);x.addScaledVector(y,-x.dot(y)).normalize();z=new T.Vector3().crossVectors(x,y).normalize();}
- else {const dirs={sword:[k*.10,-.91,.40],dagger:[k*.14,-.96,.24],staff:job==='priest'?[k*.045,.998,.045]:job==='shaman'?[k*.055,.985,.16]:[k*.05,.993,.105]};y=gearVector(dirs[kind]||dirs.sword).normalize();z=gearVector([k*.18,0,1]);z.addScaledVector(y,-z.dot(y)).normalize();x=new T.Vector3().crossVectors(y,z).normalize();}
+ else {const dirs={sword:[k*.12,-.72,.68],dagger:[k*.15,-.88,.45],staff:job==='priest'?[k*.045,.998,.045]:job==='shaman'?[k*.055,.985,.16]:[k*.05,.993,.105]};y=gearVector(dirs[kind]||dirs.sword).normalize();z=gearVector([k*.18,0,1]);z.addScaledVector(y,-z.dot(y)).normalize();x=new T.Vector3().crossVectors(y,z).normalize();}
  return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
 }
-const heroSocketCache=new WeakMap(),heroPoseCache=new WeakMap();
+const heroSocketCache=new WeakMap(),heroPoseCache=new WeakMap(),heroGripCache=new WeakMap();
 function heroSockets(actor){
  let cache=heroSocketCache.get(actor);if(cache)return cache;
  const map={};actor.traverse(o=>{if(o.isBone)map[o.name.toLowerCase().replace(/[^a-z0-9]/g,'')]=o;});
  let custom=!!map.elbowr;
- const side=s=>({wrist:map['wrist'+s]||map['hand'+s],lower:map['elbow'+s]||map['lowerarm'+s]||map['forearm'+s],upper:map[custom?'shoulder'+s:'upperarm'+s],finger:map['middle2'+s]||map['index2'+s]});
+ const side=s=>({wrist:map['wrist'+s]||map['hand'+s],lower:map['elbow'+s]||map['lowerarm'+s]||map['forearm'+s],upper:map[custom?'shoulder'+s:'upperarm'+s],finger:map['middle2'+s]||map['index2'+s],index:map['index2'+s],pinky:map['pinky2'+s],middleTip:map['middle3'+s],digits:Object.entries(map).filter(([n])=>new RegExp('^(index|middle|ring|pinky|thumb)[1-4]'+s+'$').test(n)).map(([n,b])=>({n,b}))});
  cache={r:side('r'),l:side('l'),custom};heroSocketCache.set(actor,cache);return cache;
 }
 function heroBodyScale(p,kind){const base={human:.88,dwarf:.66,orc:.94,leonari:.93}[p.race]||.88;const type={sword:1,dagger:.96,axe:.94,staff:1.04,bow:.92,shield:1}[kind]||1;return base*type*(p.gender==='Female'?.94:1);}
 function heroArmTarget(kind,side,job){
  const k=side==='r'?-1:1;
  if(kind==='shield')return {upper:[k*.23,-.94,.18],lower:[-k*.18,-.39,.90]};
- if(kind==='bow')return {upper:[k*.27,-.92,.23],lower:[k*.06,-.57,.82]};
- if(kind==='staff')return {upper:[k*.25,-.95,.12],lower:[k*.03,-.56,.83]};
+ if(kind==='bow')return {upper:[k*.32,-.86,.39],lower:[k*.16,-.32,.93]};
+ if(kind==='staff')return {upper:[k*.25,-.93,.19],lower:[k*.08,-.42,.90]};
  if(kind==='axe')return {upper:[k*.22,-.97,.08],lower:[k*.05,-.88,.47]};
- if(kind==='dagger')return {upper:[k*.21,-.97,.08],lower:[k*.04,-.86,.50]};
- return {upper:[k*.21,-.97,.08],lower:[k*.03,-.86,.50]};
+ if(kind==='dagger')return {upper:[k*.24,-.94,.18],lower:[k*.08,-.63,.78]};
+ return {upper:[k*.24,-.95,.17],lower:[k*.06,-.68,.73]};
 }
 function aimHeroBone(actor,bone,child,dir,weight){
  if(!bone||!child||!bone.parent)return;
@@ -2195,17 +2195,36 @@ function aimHeroBone(actor,bone,child,dir,weight){
 }
 // Always restore the last raw animation pose before advancing the mixer. No additive drift.
 function restoreHeroArms(actor){const c=heroPoseCache.get(actor);if(c)for(const [bone,q] of c.raw)bone.quaternion.copy(q);}
+
+function originalFistRotations(){
+ const clip=actions.map(a=>a.getClip()).find(c=>/^run$/i.test(c.name))||actions.map(a=>a.getClip()).find(c=>/^punch_right$/i.test(c.name));
+ const map=new Map();if(!clip)return map;
+ for(const t of clip.tracks){if(!t.name.endsWith('.quaternion')||t.values.length<4)continue;const n=t.name.slice(0,-11).toLowerCase().replace(/[^a-z0-9]/g,'');if(/^(index|middle|ring|pinky|thumb)[1-4][lr]$/.test(n))map.set(n,new T.Quaternion().fromArray(t.values).normalize());}
+ return map;
+}
+function fistAxis(s){if(!s.index||!s.pinky)return null;s.wrist.updateWorldMatrix(true,true);const a=s.wrist.worldToLocal(s.index.getWorldPosition(new T.Vector3())),b=s.wrist.worldToLocal(s.pinky.getWorldPosition(new T.Vector3()));const d=a.sub(b);return d.lengthSq()>1e-8?d.normalize():null;}
+function closeHeroGrip(actor,s,c,spec,mode,job){
+ let rotations=heroGripCache.get(actor);if(!rotations){rotations=originalFistRotations();heroGripCache.set(actor,rotations);}
+ for(const {n,b} of s.digits){let q=rotations.get(n);if(!q)continue;c.raw.push([b,b.quaternion.clone()]);b.quaternion.copy(q);}
+ if(mode==='attack'||mode==='jump')return;
+ const axis=fistAxis(s);if(!axis)return;
+ const desired=new T.Vector3(0,1,0).applyQuaternion(heroGearBasis(spec.kind,spec.side,job)).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion()));
+ const world=s.wrist.getWorldQuaternion(new T.Quaternion()),actual=axis.clone().applyQuaternion(world);
+ if(actual.dot(desired)<0)actual.negate();
+ const delta=new T.Quaternion().setFromUnitVectors(actual,desired),wanted=s.wrist.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(delta.multiply(world));
+ c.raw.push([s.wrist,s.wrist.quaternion.clone()]);s.wrist.quaternion.slerp(wanted,mode==='walk'?.28:.78);s.wrist.updateWorldMatrix(true,true);
+}
 function poseHeroArms(actor,p,dt,mode='idle'){
  const rig=heroSockets(actor);let c=heroPoseCache.get(actor);if(!c){c={raw:[],weight:0};heroPoseCache.set(actor,c);}
  const target=mode==='attack'||mode==='jump'?0:mode==='walk'?.36:.92;
  c.weight+=(target-c.weight)*(1-Math.exp(-Math.max(dt,.001)*16));c.raw=[];
- if(c.weight<.005)return;
  const plan=heroGearPlan(p,profileDraft);
  for(const spec of plan){const s=rig[spec.side];if(!s?.upper||!s.lower||!s.wrist)continue;
   const pose=heroArmTarget(spec.kind,spec.side,p.job);
   for(const bone of [s.upper,s.lower])c.raw.push([bone,bone.quaternion.clone()]);
   const w=c.weight*(rig.custom?(p.race==='dwarf'?.30:.46):1);
-  aimHeroBone(actor,s.upper,s.lower,pose.upper,w*.65);aimHeroBone(actor,s.lower,s.wrist,pose.lower,w);
+  if(w>.005){aimHeroBone(actor,s.upper,s.lower,pose.upper,w*.65);aimHeroBone(actor,s.lower,s.wrist,pose.lower,w);}
+  if(!rig.custom&&spec.kind!=='shield')closeHeroGrip(actor,s,c,spec,mode,p.job);
  }
 }
 // Palm coordinates measured in the original GLB bind-space, converted to each wrist's local frame.
@@ -2222,12 +2241,13 @@ function attachSkinnedHeroGear(actor,spec,p){
  let center=at.clone();
  if(shield){center=elbow.clone().lerp(at,.53).add(gearVector([k*.070,0,.115]).multiplyScalar(body).applyQuaternion(q));}
  else if(rig.custom&&customPalmSockets[p.race])center=wrist.localToWorld(gearVector(customPalmSockets[p.race][spec.side]));
- else if(s.finger){let finger=s.finger.getWorldPosition(new T.Vector3()),delta=finger.sub(at);if(delta.length()>.16*body)delta.setLength(.16*body);center.addScaledVector(delta,.65);}
+ else if(s.finger&&s.middleTip){center=s.finger.getWorldPosition(new T.Vector3()).lerp(s.middleTip.getWorldPosition(new T.Vector3()),.46);center.add(new T.Vector3(0,0,-.013*body).applyQuaternion(wrist.getWorldQuaternion(new T.Quaternion())));}else if(s.finger){center=at.clone().lerp(s.finger.getWorldPosition(new T.Vector3()),.80);}
  else center.addScaledVector(along,.035*body);
  const g=createHeroGear(spec,p);g.name='EldoriaEquipped_'+spec.kind+'_'+spec.side;g.userData.eldoriaEquipped=true;
  parent.add(g);g.position.copy(parent.worldToLocal(center));
  const scale=parent.getWorldScale(new T.Vector3());g.scale.multiplyScalar(body/Math.max(.0001,Math.abs(scale.x)));
  const local=parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q).multiply(heroGearBasis(spec.kind,spec.side,p.job));
+ if(!shield&&!rig.custom){const axis=fistAxis(s);if(axis){const shaft=new T.Vector3(0,1,0).applyQuaternion(local);if(shaft.dot(axis)<0)axis.negate();local.premultiply(new T.Quaternion().setFromUnitVectors(shaft,axis));}}
  g.quaternion.copy(local);
  return g;
 }
@@ -2425,6 +2445,17 @@ function cleanDwarfPalm(actor){
   pos.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere();
  });
 }
+function cleanSculptForearm(actor){
+ actor.traverse(mesh=>{
+  if(!mesh.isSkinnedMesh||!mesh.geometry?.attributes?.skinIndex||!mesh.geometry.attributes.skinWeight)return;
+  const source=mesh.geometry,positions=source.attributes.position,ids=source.attributes.skinIndex,weights=source.attributes.skinWeight;
+  const jointIds=new Set(mesh.skeleton.bones.map((b,i)=>/^(elbowr|wristr)$/.test(b.name.toLowerCase())?i:-1).filter(i=>i>=0));if(!jointIds.size)return;
+  const changes=[];for(let i=0;i<positions.count;i++){let x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);if(x>-.59||y<.19||z<.34)continue;let w=0;for(let k=0;k<4;k++)if(jointIds.has(ids.getComponent(i,k)))w+=weights.getComponent(i,k);if(w>.65)changes.push(i);}
+  if(!changes.length)return;
+  if(!mesh.userData.eldoriaRaceDetail&&!mesh.userData.eldoriaOwnedGeometry){mesh.geometry=source.clone();mesh.userData.eldoriaOwnedGeometry=true;}
+  const pos=mesh.geometry.attributes.position;for(const i of changes){const x=pos.getX(i);pos.setX(i,-.59+(x+.59)*.10);}pos.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere();
+ });
+}
 async function loadModel(gender){
  const look=characterLook(gender),variant=armorVariant(gender),assetKey=gender+'/'+variant;
  if(state.race==='human'&&state.hairStyle!==0){loadToken++;requestedVariant='';removeLiveModel();refreshGear();return;}
@@ -2436,7 +2467,7 @@ async function loadModel(gender){
  const url=leonari?'./heroes/leonari-sunward.glb':sculpted?'./heroes/'+state.race+'.glb':'https://raw.githubusercontent.com/LuanDucate/Ducz.CharacterCreator/fcd215b58eec5c9ed97d0ba5f696d0e7dc085e08/public/models/'+assetKey+'.glb';
  try{const [gltf,lionHead]=await Promise.all([cachedHeroAsset(url),state.race==='leonari'?cachedHeroAsset('./heroes/leonari-head.glb'):null]);if(token!==loadToken||characterLook()!==look)return;
  let next=cloneRig(gltf.scene);stripEmbeddedHeroGear(next);if(leonari)dressLeonari(T,next,lionHead,state,raceData.leonari,eyeColors);next.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(next),size=bb.getSize(new T.Vector3()),k=(leonari?2.16:sculpted?(state.race==='orc'?2.08:1.50):1.85)/Math.max(.01,size.y);if(!Number.isFinite(k))throw Error('Modellabmessungen');
- next.scale.multiplyScalar(k);next.position.y-=bb.min.y*k;next.updateMatrixWorld(true);try{if(sculpted){tintSculpt(next,state);if(state.race==='dwarf')cleanDwarfPalm(next);}else if(!leonari)fitRaceBody(next,state);}catch(err){disposeCharacterModel(next);throw err;}next.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ next.scale.multiplyScalar(k);next.position.y-=bb.min.y*k;next.updateMatrixWorld(true);try{if(sculpted){tintSculpt(next,state);if(state.race==='dwarf')cleanDwarfPalm(next);else cleanSculptForearm(next);}else if(leonari)cleanSculptForearm(next);else fitRaceBody(next,state);}catch(err){disposeCharacterModel(next);throw err;}next.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  removeLiveModel();model=next;loadedGender=gender;loadedVariant=variant;loadedLook=look;visual.add(model);fallback.visible=false;mixer=new T.AnimationMixer(model);actions=fantasyMotionClips(model,gltf.animations,state).map(c=>mixer.clipAction(c));current=null;animation('idle');mixer.update(.24);gearSignature='';refreshGear();renderer.shadowMap.needsUpdate=true;
  }catch(e){if(token===loadToken){console.warn('character fallback',e);if(running)message('Charaktermodell nicht geladen – Ersatzfigur aktiv.')}}finally{if(token===loadToken)requestedVariant=''}
 }
@@ -2998,7 +3029,7 @@ function renderCharacterPreview(el,dt,isInventory=false){
  if(eldoriaPreviewMixer){restoreHeroArms(eldoriaPreviewActor);eldoriaPreviewMixer.update(elapsed);poseHeroArms(eldoriaPreviewActor,state,elapsed,'idle');}
  if(eldoriaPreviewRig){let t=now*.001,rig=eldoriaPreviewRig;for(let i=0;i<2;i++){let k=i?1:-1;rig.arms[i].rotation.x=Math.sin(t*1.6)*.024*k+(i===(rig.shieldHand??0)&&rig.hasShield?-.32:(rig.weaponHands&(1<<i))?(['mage','priest','shaman','hunter'].includes(state.job)?-.24:-.12):0);rig.arms[i].rotation.z=k*(i===(rig.shieldHand??0)&&rig.hasShield?.14:.08);rig.legs[i].rotation.x=0;}if(rig.tail)rig.tail.rotation.y=Math.sin(t*2.1)*.18;}
  previewStage.rotation.y=previewYaw;let height=eldoriaPreviewActor.userData.previewHeight||2,focus=height*.49;
- previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix();let width=eldoriaPreviewActor.userData.previewWidth||height*.65,depth=eldoriaPreviewActor.userData.previewDepth||height*.4,rotWidth=Math.abs(Math.cos(previewYaw))*width+Math.abs(Math.sin(previewYaw))*depth,rotDepth=Math.abs(Math.sin(previewYaw))*width+Math.abs(Math.cos(previewYaw))*depth;let distance=(Math.max(3.1,height*1.92,rotWidth*1.95/Math.max(.35,previewCamera.aspect))+rotDepth*.36)*previewZoom;previewCamera.position.set(0,focus+height*.16,distance);previewCamera.lookAt(0,focus,0);
+ previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix();let width=eldoriaPreviewActor.userData.previewWidth||height*.65,depth=eldoriaPreviewActor.userData.previewDepth||height*.4,rotWidth=Math.abs(Math.cos(previewYaw))*width+Math.abs(Math.sin(previewYaw))*depth,rotDepth=Math.abs(Math.sin(previewYaw))*width+Math.abs(Math.cos(previewYaw))*depth;let distance=(Math.max(3.1,height*2.15,rotWidth*2.12/Math.max(.35,previewCamera.aspect))+rotDepth*.52)*Math.max(.94,previewZoom);previewCamera.position.set(0,focus+height*.16,distance);previewCamera.lookAt(0,focus,0);
  let auto=renderer.autoClear,shadow=renderer.shadowMap.enabled,previousViewport=renderer.getViewport(new T.Vector4()),previousScissor=renderer.getScissor(new T.Vector4()),previousTest=renderer.getScissorTest();
  try{renderer.autoClear=true;renderer.shadowMap.enabled=false;renderer.setViewport(left,bottom,w,h);renderer.setScissor(x,y,right-x,top-y);renderer.setScissorTest(true);renderer.clear(true,true,true);renderer.render(previewScene,previewCamera);}
  finally{renderer.setViewport(previousViewport);renderer.setScissor(previousScissor);renderer.setScissorTest(previousTest);renderer.shadowMap.enabled=shadow;renderer.autoClear=auto;}
