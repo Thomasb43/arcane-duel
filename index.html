@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10152b">
-<meta name="arcane-build" content="20261128-rock-audio-v536">
+<meta name="arcane-build" content="20261218-position-rules-v537-test">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Arcane Duel – Testarena</title>
 <style>
 :root{color-scheme:dark;--gold:#e9c879;--panel:#1b2340;--line:#59658a}
@@ -6328,7 +6328,7 @@ function summonResonanceTest(index=0){
  const target=myMon.findIndex((c,i)=>i!==a&&i!==b&&!c);
  sendToGraveyard(myMon[a]);sendToGraveyard(myMon[b]);
  myMon[a]=null;myMon[b]=null;
- const boss={...resonanceExtraDeck.splice(index,1)[0],position:"attack",faceDown:false};
+ const boss={...resonanceExtraDeck.splice(index,1)[0],position:"attack",faceDown:false,summonedTurn:turn};
  myMon[target>=0?target:a]=boss;
  let result="";
  if(boss.heroResonance439==="kael"){
@@ -8664,7 +8664,32 @@ let pendingPlacementPosition='attack';
 function summonMonster(position){if(!isMainPhase()){log("Beschwörungen sind nur in einer Hauptphase möglich.");return}if(selected<0||!hand[selected]||hand[selected].kind!=='monster'){log('Bitte wähle zuerst ein Monster aus.');return}if(normalSummonUsed){log('Du hast deine Normalbeschwörung für diesen Zug bereits verwendet.');return}if(!myMon.some(x=>!x)){log('Alle Monsterzonen sind belegt.');return}pendingPlacement='monster';pendingPlacementPosition=position;render();log('Tippe jetzt auf eine freie Monsterzone deiner Wahl.');}
 $("summon").onclick=()=>summonMonster('attack');
 $("defend").onclick=()=>summonMonster('defense');
-$("position").onclick=()=>{if(!isMainPhase()){log("Die Position kann nur in einer Hauptphase gewechselt werden.");return}if(chosenMonster<0||!myMon[chosenMonster]){log('Tippe zuerst eines deiner Monster auf dem Feld an.');return}let c=myMon[chosenMonster];if(c.position==='defense'){c.position='attack';c.faceDown=false;log(c.name+' wechselt in den offenen Angriffsmodus.')}else{c.position='defense';c.faceDown=false;log(c.name+' wechselt in die offene Verteidigungsposition.')}chosenMonster=-1;render()};
+// Keep both the legacy control and the tap picker on the same position rules.
+function monsterPositionBlocked537(index,card,mode,openedTurn=turn){
+ if(phase!=="main1"&&phase!=="main2")return "Die Position kann nur in einer Hauptphase gewechselt werden.";
+ if(arcaneEndActionBusy491||arcaneCoinTossActive485||arcaneOpponentAttackBusy492||trapDecisionPending205||myLP<=0||oppLP<=0)return "Im Moment ist kein Positionswechsel möglich.";
+ if(arcanePlayChoice493||pendingTribute||pendingSwipeSummon||pendingPlacement||pendingBlessingZone>=0||pendingDestructionZone>=0)return "Schließe zuerst deine aktuelle Kartenaktion ab.";
+ if(!card||card.kind!=="monster"||myMon[index]!==card||openedTurn!==turn)return "Wähle dein Monster erneut aus.";
+ if(card.summonedTurn===turn)return "Die Position kann erst im nächsten eigenen Zug gewechselt werden.";
+ if(mode!=="attack"&&mode!=="defense")return "Ungültige Position.";
+ if(!card.faceDown&&card.position===mode)return "Das Monster steht bereits in dieser Position.";
+ return "";
+}
+function changeMonsterPosition537(index,card,mode,openedTurn=turn){
+ const blocked=monsterPositionBlocked537(index,card,mode,openedTurn);
+ if(blocked){log(blocked);return false;}
+ const flipped=!!card.faceDown;
+ card.position=mode;card.faceDown=false;
+ chosenMonster=-1;
+ log(card.name+' wechselt in die offene '+(mode==='attack'?'Angriffsposition.':'Verteidigungsposition.'));
+ if(flipped)triggerMonsterEvent(card,"flip","player",index);
+ render();return true;
+}
+$("position").onclick=()=>{
+ const index=chosenMonster,card=myMon[index];
+ if(!card){log('Tippe zuerst eines deiner Monster auf dem Feld an.');return;}
+ changeMonsterPosition537(index,card,card.position==='defense'?'attack':'defense');
+};
 $("effect").onclick=()=>{if(!isMainPhase()){log("Monstereffekte können in einer Hauptphase aktiviert werden.");return}if(chosenMonster<0||!myMon[chosenMonster]){log('Wähle zuerst ein eigenes Monster aus.');return}let c=myMon[chosenMonster];if(c.faceDown){log('Ein verdecktes Monster kann seinen Effekt nicht aktivieren. Es muss zuerst aufgedeckt werden.');return}if(c.effectUsedTurn===turn){log('Der Effekt dieses Monsters wurde in diesem Zug bereits verwendet.');return}if(!c.effectText){log('Dieses Monster besitzt keinen aktivierbaren Effekt.');return}if(c.name==='Arkaner Lichtdrache'){c.tempAtkBonus=(c.tempAtkBonus||0)+500;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('🐉 Arkaner Lichtdrache: +500 ATK bis zum Ende deines Zuges!');return}if(c.name==='Flammendrache'){c.tempAtkBonus=500;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('Flammendrache aktiviert seinen Effekt: +500 ATK bis zum Ende deines Zuges!');return}if(c.name==='Frostwächter'){c.tempDefBonus=500;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('Frostwächter aktiviert seinen Effekt: +500 DEF bis zum Ende deines Zuges!');return}if(c.name==='Schattenwolf'){c.tempAtkBonus=400;c.maxAttacksPerTurn=2;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('Schattenwolf aktiviert seinen Effekt: +400 ATK und darf in diesem Zug bis zu zweimal angreifen!');return}log('Dieses Monster besitzt in der aktuellen Testversion noch keinen aktivierbaren Effekt.')};
 $("activate").onclick=()=>{if(!isMainPhase()){log("Zauber und Fallen können nur in einer Hauptphase aktiviert werden.");return}if(chosenSpell<0||!mySpell[chosenSpell]){log('Wähle zuerst eine gesetzte Zauber- oder Fallenkarte auf deinem Feld.');return}let c=mySpell[chosenSpell];const ad533Before=ad533Snapshot(),ad533Source=ad533Center(ad525Zone('mySpell',chosenSpell));if(c.kind==='spell'){if(c.name==='Licht des Siegels'||c.name==='Siegelöffnung'){
   if(!myMon.some(m=>m&&!m.faceDown&&(c.name!=='Siegelöffnung'||m.name.includes('Siegel')))){log(c.name+': Kein geeignetes offenes Monster.');return;}
@@ -9391,8 +9416,8 @@ render();
  document.getElementById('myMon').addEventListener('click',function(e){
   if(e.target.closest('button,[data-zone-choice],[data-zone-action]'))return;
   const zone=e.target.closest('[data-index]');if(!zone)return;
-  const i=Number(zone.dataset.index),monster=myMon[i];
-  if(!monster||pendingTribute||pendingPlacement||pendingBlessingZone>=0)return;
+  const i=Number(zone.dataset.index),monster=myMon[i],openedTurn=turn;
+  if(!monster||pendingTribute||pendingPlacement||pendingBlessingZone>=0||arcaneEndActionBusy491||arcaneCoinTossActive485||arcaneOpponentAttackBusy492||trapDecisionPending205||myLP<=0||oppLP<=0)return;
   e.preventDefault();e.stopImmediatePropagation();if(picker&&picker.dataset.zone===String(i)){close();return;}close();chosenMonster=i;
   picker=document.createElement('div');picker.className='monster-position-picker';picker.dataset.zone=String(i);
   const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='✕';dismiss.setAttribute('aria-label','Schließen');dismiss.addEventListener('click',ev=>{ev.stopPropagation();close();});picker.appendChild(dismiss);
@@ -9402,11 +9427,9 @@ render();
   }
   for(const [mode,label] of [['attack','⚔ Angriff'],['defense','🛡 Verteidigung']]){
    const button=document.createElement('button');button.type='button';button.textContent=label;
-   button.disabled=!isMainPhase()||monster.summonedTurn===turn||(monster.faceDown?mode!=='attack':monster.position===mode);
+   button.disabled=!!monsterPositionBlocked537(i,monster,mode,openedTurn);
    button.addEventListener('click',function(ev){
-    ev.stopPropagation();if(!isMainPhase()||monster.summonedTurn===turn||(monster.faceDown&&mode!=='attack'))return;
-    monster.position=mode;monster.faceDown=false;close();render();
-    log(monster.name+' wechselt in die offene '+(mode==='attack'?'Angriffsposition.':'Verteidigungsposition.'));
+    ev.stopPropagation();close();changeMonsterPosition537(i,monster,mode,openedTurn);
    });picker.appendChild(button);
   }
   if(monster.summonedTurn===turn){const note=document.createElement('span');note.textContent='Erst im nächsten Zug wechselbar';note.style.cssText='color:#ffe5a2;font-size:11px;align-self:center;padding:0 4px';picker.appendChild(note);}
