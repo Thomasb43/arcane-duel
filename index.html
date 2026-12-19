@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10152b">
-<meta name="arcane-build" content="20261128-rock-audio-v536">
+<meta name="arcane-build" content="20261219-cpu-draw-v539-test">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Arcane Duel – Testarena</title>
 <style>
 :root{color-scheme:dark;--gold:#e9c879;--panel:#1b2340;--line:#59658a}
@@ -5975,7 +5975,7 @@ main.ad525-attack-busy{pointer-events:none!important}
 <script src="chronoresonanz-art-a-v437.js?v=437"></script>
 <script src="chronoresonanz-art-b-v437.js?v=437"></script>
 <script src="chronoresonanz-pack-v438.js?v=438"></script>
- <script src="resonance-starter-v436.js?v=502"></script>
+ <script src="resonance-starter-v436.js?v=538"></script>
 <script src="tribute-starter-v496.js?v=496"></script>
 <script src="wurzelherz-art-v497.js?v=500"></script>
 <script src="arcane-resonanz-bilder-v441.js?v=441"></script>
@@ -6328,7 +6328,7 @@ function summonResonanceTest(index=0){
  const target=myMon.findIndex((c,i)=>i!==a&&i!==b&&!c);
  sendToGraveyard(myMon[a]);sendToGraveyard(myMon[b]);
  myMon[a]=null;myMon[b]=null;
- const boss={...resonanceExtraDeck.splice(index,1)[0],position:"attack",faceDown:false};
+ const boss={...resonanceExtraDeck.splice(index,1)[0],position:"attack",faceDown:false,summonedTurn:turn};
  myMon[target>=0?target:a]=boss;
  let result="";
  if(boss.heroResonance439==="kael"){
@@ -6723,6 +6723,16 @@ let newlyDrawnCard=null;
 let myGraveyard=[],oppGraveyard=[];
 let pendingTribute=null,phase="main1",hand=testOpeningHand,myMon=Array(4).fill(null),mySpell=Array(4).fill(null),oppMon=Array(4).fill(null),oppSpell=Array(4).fill(null),myLP=4000,oppLP=4000,turn=1,selected=-1,chosenMonster=-1,chosenTarget=-1,chosenSpell=-1,pendingPlacement=null,normalSummonUsed=false,crystalShield=false;
 
+// turn advances before the CPU animation, but a new trap matures only on the next actual player turn.
+let playerTrapWaitForOwnTurn538=false;
+function playerTrapReady538(card){
+ const ownTurn=turn-(playerTrapWaitForOwnTurn538?1:0);
+ return !!(card&&card.kind==='trap'&&Number.isInteger(card.setTurn)&&ownTurn>card.setTurn);
+}
+function manualSpellBlocked538(){
+ return arcaneEndActionBusy491||arcaneCoinTossActive485||arcaneOpponentAttackBusy492||trapDecisionPending205||myLP<=0||oppLP<=0;
+}
+
 // Kaels Starthand wird nur aus seinem neuen Starterdeck gezogen.
 const $=id=>document.getElementById(id);
 function log(t){$("log").textContent=t}
@@ -7033,7 +7043,7 @@ function cardHTML(c,i){
  const mid=(hand.length-1)/2,rel=(i-mid)/Math.max(1,mid);
  return '<div class="card arcane-wrapper-335 '+(selected===i?'selected ':'')+(c===newlyDrawnCard?'new-card ':'')+'" style="--fan-angle:'+(rel*10).toFixed(1)+'deg;--fan-lift:'+(-10*(1-Math.abs(rel))).toFixed(1)+'px;z-index:'+(i+1)+'" data-card="'+i+'">'+renderArcaneCard335(c,{size:'hand'})+'</div>';
 }
-function zoneHTML(arr,type){return Array.from({length:4},(_,i)=>{const c=arr[i],hidden=!!(c&&c.faceDown),choosing=type==='myMon'&&pendingSwipeSummon&&pendingSwipeSummon.zoneIndex===i;const monsterReady=type==='myMon'&&c&&c.kind==='monster'&&!hidden&&c.effectUsedTurn!==turn&&['Flammendrache','Frostwächter','Schattenwolf','Arkaner Lichtdrache'].includes(c.name);const spellReady=type==='mySpell'&&c&&(c.kind==='spell'||(c.kind==='trap'&&turn>c.setTurn));const ready=monsterReady||spellReady;const chained=type==='oppMon'&&c&&c.shadowBlockedAiTurn>=aiTurn;const classes='zone '+(c?'filled':'')+(chained?' shadow-chained-213':'')+(pendingTribute&&pendingTribute.selected.includes(i)&&type==='myMon'?' tribute-selected':'')+(ready?' effect-ready':'')+(!c&&((type==='myMon'&&pendingPlacement==='monster')||(type==='mySpell'&&pendingPlacement==='spell'))?' placement-target':'')+(type==='oppMon'&&i===chosenTarget?' selected':'')+(type==='mySpell'&&i===chosenSpell?' selected':'');let inside=type.includes('Mon')?'Monsterzone':'Zauber/Falle';if(c){const meta=c.element&&c.race?c.element+' · '+c.race:'';const subtitle=arcaneCardTypeLabel332(c)+(c.kind==='monster'?' · Level '+c.level:'');const atkDelta=c.kind==='monster'?effectiveAtk(c)-c.atk:0,defDelta=c.kind==='monster'?effectiveDef(c)-c.def:0;const stats=c.kind==='monster'?'<span class="stat-attack '+(atkDelta>0?'stat-boosted':atkDelta<0?'stat-weakened':'')+'">ATK '+effectiveAtk(c)+'</span> / <span class="stat-defense '+(defDelta>0?'stat-boosted':defDelta<0?'stat-weakened':'')+'">DEF '+effectiveDef(c)+'</span>':c.desc||'Spezialkarte';inside='<div class="field-card '+(hidden?'arcane-facedown-333':'arcane-type-'+arcaneCardType332(c))+' '+(hidden?'':(c.skin||''))+(c.artwork?' illustrated':'')+(hidden?' field-facedown':'')+((type==='myMon'||type==='oppMon')&&c.position==='defense'?' field-defense':'')+'">'+(hidden?'<div class="field-card-back">✦</div>':'<div class="field-card-front">'+(type==='myMon'&&c.effectText?'<span class="monster-effect-indicator-201 '+(monsterReady?'is-ready':'is-used')+'">'+(monsterReady?'✦ EFFEKT':'✓ EFFEKT')+'</span>':'')+renderArcaneCard335(c,{size:'field'})+'</div>')+(chained?'<div class="shadow-chain-overlay-213" aria-label="Schattenfessel: Monster kann nicht angreifen"><span class="shadow-chain-icon-213">⛓️</span><span class="shadow-chain-label-213">GESPERRT</span></div>':'')+(choosing?'<div class="zone-options"><button type="button" data-zone-choice="attack">Offen</button><button type="button" data-zone-choice="defense">Verdeckt</button></div>':'')+'</div>';}return '<div class="'+classes+'" data-zone="'+type+'" data-index="'+i+'">'+inside+'</div>'}).join('')}
+function zoneHTML(arr,type){return Array.from({length:4},(_,i)=>{const c=arr[i],hidden=!!(c&&c.faceDown),choosing=type==='myMon'&&pendingSwipeSummon&&pendingSwipeSummon.zoneIndex===i;const monsterReady=type==='myMon'&&c&&c.kind==='monster'&&!hidden&&c.effectUsedTurn!==turn&&['Flammendrache','Frostwächter','Schattenwolf','Arkaner Lichtdrache'].includes(c.name);const spellReady=type==='mySpell'&&c&&(c.kind==='spell'||playerTrapReady538(c));const ready=monsterReady||spellReady;const chained=type==='oppMon'&&c&&c.shadowBlockedAiTurn>=aiTurn;const classes='zone '+(c?'filled':'')+(chained?' shadow-chained-213':'')+(pendingTribute&&pendingTribute.selected.includes(i)&&type==='myMon'?' tribute-selected':'')+(ready?' effect-ready':'')+(!c&&((type==='myMon'&&pendingPlacement==='monster')||(type==='mySpell'&&pendingPlacement==='spell'))?' placement-target':'')+(type==='oppMon'&&i===chosenTarget?' selected':'')+(type==='mySpell'&&i===chosenSpell?' selected':'');let inside=type.includes('Mon')?'Monsterzone':'Zauber/Falle';if(c){const meta=c.element&&c.race?c.element+' · '+c.race:'';const subtitle=arcaneCardTypeLabel332(c)+(c.kind==='monster'?' · Level '+c.level:'');const atkDelta=c.kind==='monster'?effectiveAtk(c)-c.atk:0,defDelta=c.kind==='monster'?effectiveDef(c)-c.def:0;const stats=c.kind==='monster'?'<span class="stat-attack '+(atkDelta>0?'stat-boosted':atkDelta<0?'stat-weakened':'')+'">ATK '+effectiveAtk(c)+'</span> / <span class="stat-defense '+(defDelta>0?'stat-boosted':defDelta<0?'stat-weakened':'')+'">DEF '+effectiveDef(c)+'</span>':c.desc||'Spezialkarte';inside='<div class="field-card '+(hidden?'arcane-facedown-333':'arcane-type-'+arcaneCardType332(c))+' '+(hidden?'':(c.skin||''))+(c.artwork?' illustrated':'')+(hidden?' field-facedown':'')+((type==='myMon'||type==='oppMon')&&c.position==='defense'?' field-defense':'')+'">'+(hidden?'<div class="field-card-back">✦</div>':'<div class="field-card-front">'+(type==='myMon'&&c.effectText?'<span class="monster-effect-indicator-201 '+(monsterReady?'is-ready':'is-used')+'">'+(monsterReady?'✦ EFFEKT':'✓ EFFEKT')+'</span>':'')+renderArcaneCard335(c,{size:'field'})+'</div>')+(chained?'<div class="shadow-chain-overlay-213" aria-label="Schattenfessel: Monster kann nicht angreifen"><span class="shadow-chain-icon-213">⛓️</span><span class="shadow-chain-label-213">GESPERRT</span></div>':'')+(choosing?'<div class="zone-options"><button type="button" data-zone-choice="attack">Offen</button><button type="button" data-zone-choice="defense">Verdeckt</button></div>':'')+'</div>';}return '<div class="'+classes+'" data-zone="'+type+'" data-index="'+i+'">'+inside+'</div>'}).join('')}
 
 function showMonsterEffectFx(index,card){
  const zone=document.querySelector('#myMon [data-index="'+index+'"]');if(!zone)return;
@@ -8096,7 +8106,7 @@ function arcaneFastGrid490(type,cards){
   const monsterReady=!!(type==='myMon'&&card&&card.kind==='monster'&&!card.faceDown&&
    card.effectUsedTurn!==turn&&['Flammendrache','Frostwächter','Schattenwolf','Arkaner Lichtdrache'].includes(card.name));
   const spellReady=!!(type==='mySpell'&&card&&
-   (card.kind==='spell'||(card.kind==='trap'&&turn>card.setTurn)));
+   (card.kind==='spell'||playerTrapReady538(card)));
   const chained=!!(type==='oppMon'&&card&&card.shadowBlockedAiTurn>=aiTurn);
   const placement=!!(!card&&((type==='myMon'&&pendingPlacement==='monster')||
    (type==='mySpell'&&pendingPlacement==='spell')));
@@ -8664,9 +8674,34 @@ let pendingPlacementPosition='attack';
 function summonMonster(position){if(!isMainPhase()){log("Beschwörungen sind nur in einer Hauptphase möglich.");return}if(selected<0||!hand[selected]||hand[selected].kind!=='monster'){log('Bitte wähle zuerst ein Monster aus.');return}if(normalSummonUsed){log('Du hast deine Normalbeschwörung für diesen Zug bereits verwendet.');return}if(!myMon.some(x=>!x)){log('Alle Monsterzonen sind belegt.');return}pendingPlacement='monster';pendingPlacementPosition=position;render();log('Tippe jetzt auf eine freie Monsterzone deiner Wahl.');}
 $("summon").onclick=()=>summonMonster('attack');
 $("defend").onclick=()=>summonMonster('defense');
-$("position").onclick=()=>{if(!isMainPhase()){log("Die Position kann nur in einer Hauptphase gewechselt werden.");return}if(chosenMonster<0||!myMon[chosenMonster]){log('Tippe zuerst eines deiner Monster auf dem Feld an.');return}let c=myMon[chosenMonster];if(c.position==='defense'){c.position='attack';c.faceDown=false;log(c.name+' wechselt in den offenen Angriffsmodus.')}else{c.position='defense';c.faceDown=false;log(c.name+' wechselt in die offene Verteidigungsposition.')}chosenMonster=-1;render()};
+// Keep both the legacy control and the tap picker on the same position rules.
+function monsterPositionBlocked537(index,card,mode,openedTurn=turn){
+ if(phase!=="main1"&&phase!=="main2")return "Die Position kann nur in einer Hauptphase gewechselt werden.";
+ if(arcaneEndActionBusy491||arcaneCoinTossActive485||arcaneOpponentAttackBusy492||trapDecisionPending205||myLP<=0||oppLP<=0)return "Im Moment ist kein Positionswechsel möglich.";
+ if(arcanePlayChoice493||pendingTribute||pendingSwipeSummon||pendingPlacement||pendingBlessingZone>=0||pendingDestructionZone>=0)return "Schließe zuerst deine aktuelle Kartenaktion ab.";
+ if(!card||card.kind!=="monster"||myMon[index]!==card||openedTurn!==turn)return "Wähle dein Monster erneut aus.";
+ if(card.summonedTurn===turn)return "Die Position kann erst im nächsten eigenen Zug gewechselt werden.";
+ if(mode!=="attack"&&mode!=="defense")return "Ungültige Position.";
+ if(!card.faceDown&&card.position===mode)return "Das Monster steht bereits in dieser Position.";
+ return "";
+}
+function changeMonsterPosition537(index,card,mode,openedTurn=turn){
+ const blocked=monsterPositionBlocked537(index,card,mode,openedTurn);
+ if(blocked){log(blocked);return false;}
+ const flipped=!!card.faceDown;
+ card.position=mode;card.faceDown=false;
+ chosenMonster=-1;
+ log(card.name+' wechselt in die offene '+(mode==='attack'?'Angriffsposition.':'Verteidigungsposition.'));
+ if(flipped)triggerMonsterEvent(card,"flip","player",index);
+ render();return true;
+}
+$("position").onclick=()=>{
+ const index=chosenMonster,card=myMon[index];
+ if(!card){log('Tippe zuerst eines deiner Monster auf dem Feld an.');return;}
+ changeMonsterPosition537(index,card,card.position==='defense'?'attack':'defense');
+};
 $("effect").onclick=()=>{if(!isMainPhase()){log("Monstereffekte können in einer Hauptphase aktiviert werden.");return}if(chosenMonster<0||!myMon[chosenMonster]){log('Wähle zuerst ein eigenes Monster aus.');return}let c=myMon[chosenMonster];if(c.faceDown){log('Ein verdecktes Monster kann seinen Effekt nicht aktivieren. Es muss zuerst aufgedeckt werden.');return}if(c.effectUsedTurn===turn){log('Der Effekt dieses Monsters wurde in diesem Zug bereits verwendet.');return}if(!c.effectText){log('Dieses Monster besitzt keinen aktivierbaren Effekt.');return}if(c.name==='Arkaner Lichtdrache'){c.tempAtkBonus=(c.tempAtkBonus||0)+500;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('🐉 Arkaner Lichtdrache: +500 ATK bis zum Ende deines Zuges!');return}if(c.name==='Flammendrache'){c.tempAtkBonus=500;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('Flammendrache aktiviert seinen Effekt: +500 ATK bis zum Ende deines Zuges!');return}if(c.name==='Frostwächter'){c.tempDefBonus=500;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('Frostwächter aktiviert seinen Effekt: +500 DEF bis zum Ende deines Zuges!');return}if(c.name==='Schattenwolf'){c.tempAtkBonus=400;c.maxAttacksPerTurn=2;c.effectUsedTurn=turn;render();showMonsterEffectFx(chosenMonster,c);log('Schattenwolf aktiviert seinen Effekt: +400 ATK und darf in diesem Zug bis zu zweimal angreifen!');return}log('Dieses Monster besitzt in der aktuellen Testversion noch keinen aktivierbaren Effekt.')};
-$("activate").onclick=()=>{if(!isMainPhase()){log("Zauber und Fallen können nur in einer Hauptphase aktiviert werden.");return}if(chosenSpell<0||!mySpell[chosenSpell]){log('Wähle zuerst eine gesetzte Zauber- oder Fallenkarte auf deinem Feld.');return}let c=mySpell[chosenSpell];const ad533Before=ad533Snapshot(),ad533Source=ad533Center(ad525Zone('mySpell',chosenSpell));if(c.kind==='spell'){if(c.name==='Licht des Siegels'||c.name==='Siegelöffnung'){
+$("activate").onclick=()=>{if(manualSpellBlocked538()){log("Im Moment können keine Zauber oder Fallen manuell aktiviert werden.");return}if(!isMainPhase()){log("Zauber und Fallen können nur in einer Hauptphase aktiviert werden.");return}if(chosenSpell<0||!mySpell[chosenSpell]){log('Wähle zuerst eine gesetzte Zauber- oder Fallenkarte auf deinem Feld.');return}let c=mySpell[chosenSpell];const ad533Before=ad533Snapshot(),ad533Source=ad533Center(ad525Zone('mySpell',chosenSpell));if(c.kind==='spell'){if(c.name==='Licht des Siegels'||c.name==='Siegelöffnung'){
   if(!myMon.some(m=>m&&!m.faceDown&&(c.name!=='Siegelöffnung'||m.name.includes('Siegel')))){log(c.name+': Kein geeignetes offenes Monster.');return;}
   pendingBlessingZone=chosenSpell;log(c.name+': Tippe auf das gewünschte eigene Monster.');render();return;
  }else if(c.name==='Runenwissen'){
@@ -8684,7 +8719,7 @@ $("activate").onclick=()=>{if(!isMainPhase()){log("Zauber und Fallen können nur
   const summoned=myGraveyard.splice(grave,1)[0];summoned.position='defense';summoned.faceDown=false;summoned.attacksThisTurn=1;summoned.summonedTurn=turn;
   summoned.tempAtkBonus=0;summoned.tempDefBonus=0;myMon[free]=summoned;
   sendToGraveyard(c);mySpell[chosenSpell]=null;log('📯 Löwenruf: '+summoned.name+' ist zurück!');
- }else if(c.name==='Flammenstoß'){oppLP=Math.max(0,oppLP-500);sendToGraveyard(c);mySpell[chosenSpell]=null;log('Flammenstoß entfesselt eine Feuerwelle! Der Gegner verliert 500 LP.')}else if(c.name==='Heilende Quelle'){myLP+=800;sendToGraveyard(c);mySpell[chosenSpell]=null;log('💚 Heilende Quelle aktiviert! Du erhältst 800 LP.')}else if(c.name==='Geisterruf'){const freeZone=myMon.findIndex(x=>!x);if(freeZone<0){log('👻 Geisterruf: Keine freie Monsterzone.');return;}const graveIndex=myGraveyard.findLastIndex(x=>x.kind==='monster');if(graveIndex<0){log('👻 Geisterruf: Kein Monster auf deinem Friedhof.');return;}const revived=myGraveyard.splice(graveIndex,1)[0];delete revived.tempAtkBonus;delete revived.tempDefBonus;revived.position='defense';revived.faceDown=false;revived.summonedTurn=turn;revived.attacksThisTurn=0;myMon[freeZone]=revived;sendToGraveyard(c);mySpell[chosenSpell]=null;log('👻 Geisterruf: '+revived.name+' wurde in offener Verteidigungsposition wiederbelebt!');if(ad532HasSummonMovie(revived)){render();void ad531SummonMovie(revived);}}else if(c.name==='Gedankenraub'){if(aiHand.length===0){log('🧠 Gedankenraub: Der Gegner hat keine Handkarten.');return;}const discardIndex=Math.floor(Math.random()*aiHand.length);const discarded=aiHand.splice(discardIndex,1)[0];sendToGraveyard(discarded,'opponent');sendToGraveyard(c);mySpell[chosenSpell]=null;log('🧠 Gedankenraub: Der Gegner wirft '+discarded.name+' auf den Friedhof!');}else if(c.name==='Drachenatem'){const count=oppMon.filter(Boolean).length;const damage=count*250;oppLP=Math.max(0,oppLP-damage);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🐲 Drachenatem: '+count+' gegnerische Monster – '+damage+' LP Schaden!');}else if(c.name==='Eisiger Rückstoß'){let targetIndex=-1;for(let i=0;i<oppMon.length;i++){if(oppMon[i]&&(targetIndex<0||effectiveAtk(oppMon[i])>effectiveAtk(oppMon[targetIndex])))targetIndex=i;}if(targetIndex<0){log('❄️ Eisiger Rückstoß: Der Gegner hat kein Monster auf dem Spielfeld.');return;}const returned=oppMon[targetIndex];oppMon[targetIndex]=null;delete returned.tempAtkBonus;delete returned.tempDefBonus;delete returned.attacksThisTurn;delete returned.summonedTurn;returned.faceDown=false;aiHand.push(returned);sendToGraveyard(c);mySpell[chosenSpell]=null;log('❄️ Eisiger Rückstoß: '+returned.name+' kehrt auf die gegnerische Hand zurück!');}else if(c.name==='Arkane Ernte'){const count=myMon.filter(Boolean).length;let drawnCount=0;for(let i=0;i<count&&drawPile.length;i++){const drawn=drawPile.shift();hand.push(drawn);newlyDrawnCard=drawn;drawnCount++;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌾 Arkane Ernte: '+count+' eigene Monster – du ziehst '+drawnCount+' Karte(n)!');}else if(c.name==='Schicksalsrad'){const previousCount=hand.length;drawPile.push(...hand);hand=[];shuffleCards(drawPile);let drawnCount=0;for(let i=0;i<previousCount+1&&drawPile.length;i++){const drawn=drawPile.shift();hand.push(drawn);newlyDrawnCard=drawn;drawnCount++;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🎡 Schicksalsrad: '+previousCount+' Handkarten eingemischt und '+drawnCount+' neue Karten gezogen!');}else if(c.name==='Seelenbergung'){const graveIndex=myGraveyard.findLastIndex(x=>x.kind==='monster');if(graveIndex<0){log('🕯️ Seelenbergung: Kein Monster auf deinem Friedhof.');return;}const recovered=myGraveyard.splice(graveIndex,1)[0];delete recovered.tempAtkBonus;delete recovered.tempDefBonus;delete recovered.attacksThisTurn;delete recovered.summonedTurn;recovered.faceDown=false;hand.push(recovered);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🕯️ Seelenbergung: '+recovered.name+' kehrt vom Friedhof auf deine Hand zurück!');}else if(c.name==='Arkaner Sturm'){let destroyed=0;for(let i=0;i<oppSpell.length;i++){if(oppSpell[i]){sendToGraveyard(oppSpell[i],"opponent");oppSpell[i]=null;destroyed++;}}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌪️ Arkaner Sturm: '+destroyed+' gegnerische Zauber-/Fallenkarten zerstört!');}else if(c.name==='Seelenfunke'){const count=myMon.filter(Boolean).length;const damage=count*200;oppLP=Math.max(0,oppLP-damage);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🔮 Seelenfunke: '+count+' eigene Monster – dein Gegner verliert '+damage+' LP!');}else if(c.name==='Doppelter Segen'){const count=myMon.filter(Boolean).length;const gain=count*300;myLP+=gain;sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌟 Doppelter Segen: '+count+' eigene Monster – du erhältst '+gain+' LP!');}else if(c.name==='Kristallraub'){const drained=Math.min(400,oppLP);oppLP=Math.max(0,oppLP-400);myLP+=drained;sendToGraveyard(c);mySpell[chosenSpell]=null;log('💎 Kristallraub: Du entziehst dem Gegner '+drained+' LP und erhältst genauso viele LP!');}else if(c.name==='Sternenregen'){const count=oppMon.filter(Boolean).length;const damage=200+200*count;oppLP=Math.max(0,oppLP-damage);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌠 Sternenregen: '+count+' gegnerische Monster. Dein Gegner verliert '+damage+' LP!');}else if(c.name==='Funkenregen'){oppLP=Math.max(0,oppLP-300);const drawn=drawPile.shift();if(drawn){hand.push(drawn);newlyDrawnCard=drawn;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('⚡ Funkenregen: Der Gegner verliert 300 LP'+(drawn?' und du ziehst 1 Karte.':'. Dein Deck ist leer.') );}else if(c.name==='Lebensfunke'){myLP+=500;const drawn=drawPile.shift();if(drawn){hand.push(drawn);newlyDrawnCard=drawn;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌿 Lebensfunke: Du erhältst 500 LP'+(drawn?' und ziehst 1 Karte.':'. Dein Deck ist leer.') );}else if(c.name==='Arkaner Wissensstrom'){const count=Math.min(2,drawPile.length);for(let n=0;n<count;n++){const drawn=drawPile.shift();hand.push(drawn);newlyDrawnCard=drawn;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('📜 Arkaner Wissensstrom: Du ziehst '+count+' Karte'+(count===1?'':'n')+'.'+(count<2?' Dein Deck enthält nicht genügend Karten.':''));}else if(c.name==='Arkaner Zerstörungsstrahl'){if(!oppMon.some(Boolean)){log('Arkaner Zerstörungsstrahl benötigt ein gegnerisches Monster als Ziel.');return;}pendingDestructionZone=chosenSpell;log('💥 Arkaner Zerstörungsstrahl: Tippe auf das gegnerische Monster, das zerstört werden soll.');render();return;}else if(c.name==='Frostpanzer'){if(!myMon.some(m=>m&&!m.faceDown)){log('Frostpanzer benötigt ein offenes eigenes Monster.');return;}pendingBlessingZone=chosenSpell;log('🧊 Frostpanzer: Tippe das offene eigene Monster an, das +700 DEF erhalten soll.');render();return;}else if(c.name==='Arkaner Segen'){if(!myMon.some(m=>m&&!m.faceDown)){log('Arkaner Segen benötigt ein offenes eigenes Monster.');return;}pendingBlessingZone=chosenSpell;log('✨ Arkaner Segen: Tippe jetzt das offene Monster an, das +600 ATK erhalten soll.');render();return;}else{log('Dieser Zauber hat noch keinen programmierten Effekt.');return}}else if(c.kind==='trap'){if(turn<=c.setTurn){log('Eine Falle kann erst ab deinem nächsten Zug aktiviert werden.');return}
+ }else if(c.name==='Flammenstoß'){oppLP=Math.max(0,oppLP-500);sendToGraveyard(c);mySpell[chosenSpell]=null;log('Flammenstoß entfesselt eine Feuerwelle! Der Gegner verliert 500 LP.')}else if(c.name==='Heilende Quelle'){myLP+=800;sendToGraveyard(c);mySpell[chosenSpell]=null;log('💚 Heilende Quelle aktiviert! Du erhältst 800 LP.')}else if(c.name==='Geisterruf'){const freeZone=myMon.findIndex(x=>!x);if(freeZone<0){log('👻 Geisterruf: Keine freie Monsterzone.');return;}const graveIndex=myGraveyard.findLastIndex(x=>x.kind==='monster');if(graveIndex<0){log('👻 Geisterruf: Kein Monster auf deinem Friedhof.');return;}const revived=myGraveyard.splice(graveIndex,1)[0];delete revived.tempAtkBonus;delete revived.tempDefBonus;revived.position='defense';revived.faceDown=false;revived.summonedTurn=turn;revived.attacksThisTurn=0;myMon[freeZone]=revived;sendToGraveyard(c);mySpell[chosenSpell]=null;log('👻 Geisterruf: '+revived.name+' wurde in offener Verteidigungsposition wiederbelebt!');if(ad532HasSummonMovie(revived)){render();void ad531SummonMovie(revived);}}else if(c.name==='Gedankenraub'){if(aiHand.length===0){log('🧠 Gedankenraub: Der Gegner hat keine Handkarten.');return;}const discardIndex=Math.floor(Math.random()*aiHand.length);const discarded=aiHand.splice(discardIndex,1)[0];sendToGraveyard(discarded,'opponent');sendToGraveyard(c);mySpell[chosenSpell]=null;log('🧠 Gedankenraub: Der Gegner wirft '+discarded.name+' auf den Friedhof!');}else if(c.name==='Drachenatem'){const count=oppMon.filter(Boolean).length;const damage=count*250;oppLP=Math.max(0,oppLP-damage);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🐲 Drachenatem: '+count+' gegnerische Monster – '+damage+' LP Schaden!');}else if(c.name==='Eisiger Rückstoß'){let targetIndex=-1;for(let i=0;i<oppMon.length;i++){if(oppMon[i]&&(targetIndex<0||effectiveAtk(oppMon[i])>effectiveAtk(oppMon[targetIndex])))targetIndex=i;}if(targetIndex<0){log('❄️ Eisiger Rückstoß: Der Gegner hat kein Monster auf dem Spielfeld.');return;}const returned=oppMon[targetIndex];oppMon[targetIndex]=null;delete returned.tempAtkBonus;delete returned.tempDefBonus;delete returned.attacksThisTurn;delete returned.summonedTurn;returned.faceDown=false;aiHand.push(returned);sendToGraveyard(c);mySpell[chosenSpell]=null;log('❄️ Eisiger Rückstoß: '+returned.name+' kehrt auf die gegnerische Hand zurück!');}else if(c.name==='Arkane Ernte'){const count=myMon.filter(Boolean).length;let drawnCount=0;for(let i=0;i<count&&drawPile.length;i++){const drawn=drawPile.shift();hand.push(drawn);newlyDrawnCard=drawn;drawnCount++;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌾 Arkane Ernte: '+count+' eigene Monster – du ziehst '+drawnCount+' Karte(n)!');}else if(c.name==='Schicksalsrad'){const previousCount=hand.length;drawPile.push(...hand);hand=[];shuffleCards(drawPile);let drawnCount=0;for(let i=0;i<previousCount+1&&drawPile.length;i++){const drawn=drawPile.shift();hand.push(drawn);newlyDrawnCard=drawn;drawnCount++;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🎡 Schicksalsrad: '+previousCount+' Handkarten eingemischt und '+drawnCount+' neue Karten gezogen!');}else if(c.name==='Seelenbergung'){const graveIndex=myGraveyard.findLastIndex(x=>x.kind==='monster');if(graveIndex<0){log('🕯️ Seelenbergung: Kein Monster auf deinem Friedhof.');return;}const recovered=myGraveyard.splice(graveIndex,1)[0];delete recovered.tempAtkBonus;delete recovered.tempDefBonus;delete recovered.attacksThisTurn;delete recovered.summonedTurn;recovered.faceDown=false;hand.push(recovered);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🕯️ Seelenbergung: '+recovered.name+' kehrt vom Friedhof auf deine Hand zurück!');}else if(c.name==='Arkaner Sturm'){let destroyed=0;for(let i=0;i<oppSpell.length;i++){if(oppSpell[i]){sendToGraveyard(oppSpell[i],"opponent");oppSpell[i]=null;destroyed++;}}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌪️ Arkaner Sturm: '+destroyed+' gegnerische Zauber-/Fallenkarten zerstört!');}else if(c.name==='Seelenfunke'){const count=myMon.filter(Boolean).length;const damage=count*200;oppLP=Math.max(0,oppLP-damage);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🔮 Seelenfunke: '+count+' eigene Monster – dein Gegner verliert '+damage+' LP!');}else if(c.name==='Doppelter Segen'){const count=myMon.filter(Boolean).length;const gain=count*300;myLP+=gain;sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌟 Doppelter Segen: '+count+' eigene Monster – du erhältst '+gain+' LP!');}else if(c.name==='Kristallraub'){const drained=Math.min(400,oppLP);oppLP=Math.max(0,oppLP-400);myLP+=drained;sendToGraveyard(c);mySpell[chosenSpell]=null;log('💎 Kristallraub: Du entziehst dem Gegner '+drained+' LP und erhältst genauso viele LP!');}else if(c.name==='Sternenregen'){const count=oppMon.filter(Boolean).length;const damage=200+200*count;oppLP=Math.max(0,oppLP-damage);sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌠 Sternenregen: '+count+' gegnerische Monster. Dein Gegner verliert '+damage+' LP!');}else if(c.name==='Funkenregen'){oppLP=Math.max(0,oppLP-300);const drawn=drawPile.shift();if(drawn){hand.push(drawn);newlyDrawnCard=drawn;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('⚡ Funkenregen: Der Gegner verliert 300 LP'+(drawn?' und du ziehst 1 Karte.':'. Dein Deck ist leer.') );}else if(c.name==='Lebensfunke'){myLP+=500;const drawn=drawPile.shift();if(drawn){hand.push(drawn);newlyDrawnCard=drawn;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('🌿 Lebensfunke: Du erhältst 500 LP'+(drawn?' und ziehst 1 Karte.':'. Dein Deck ist leer.') );}else if(c.name==='Arkaner Wissensstrom'){const count=Math.min(2,drawPile.length);for(let n=0;n<count;n++){const drawn=drawPile.shift();hand.push(drawn);newlyDrawnCard=drawn;}sendToGraveyard(c);mySpell[chosenSpell]=null;log('📜 Arkaner Wissensstrom: Du ziehst '+count+' Karte'+(count===1?'':'n')+'.'+(count<2?' Dein Deck enthält nicht genügend Karten.':''));}else if(c.name==='Arkaner Zerstörungsstrahl'){if(!oppMon.some(Boolean)){log('Arkaner Zerstörungsstrahl benötigt ein gegnerisches Monster als Ziel.');return;}pendingDestructionZone=chosenSpell;log('💥 Arkaner Zerstörungsstrahl: Tippe auf das gegnerische Monster, das zerstört werden soll.');render();return;}else if(c.name==='Frostpanzer'){if(!myMon.some(m=>m&&!m.faceDown)){log('Frostpanzer benötigt ein offenes eigenes Monster.');return;}pendingBlessingZone=chosenSpell;log('🧊 Frostpanzer: Tippe das offene eigene Monster an, das +700 DEF erhalten soll.');render();return;}else if(c.name==='Arkaner Segen'){if(!myMon.some(m=>m&&!m.faceDown)){log('Arkaner Segen benötigt ein offenes eigenes Monster.');return;}pendingBlessingZone=chosenSpell;log('✨ Arkaner Segen: Tippe jetzt das offene Monster an, das +600 ATK erhalten soll.');render();return;}else{log('Dieser Zauber hat noch keinen programmierten Effekt.');return}}else if(c.kind==='trap'){if(!playerTrapReady538(c)){log('Eine Falle kann erst ab deinem nächsten Zug aktiviert werden.');return}
  if(c.name==='Runenbarriere'){
   if(!myMon.some(m=>m&&!m.faceDown)){log("Runenbarriere benötigt ein offenes eigenes Monster.");return;}
   pendingBlessingZone=chosenSpell;log("🛡️ Runenbarriere: Wähle ein eigenes Monster.");render();return;
@@ -8699,7 +8734,7 @@ $("attack").onclick=async()=>{if(arcaneOpponentAttackBusy492)return;arcaneOppone
 
 let trapDecisionPending205=false;
 function offerCrystalShield205(){
- const i=mySpell.findIndex(c=>c&&c.name==="Kristallschild"&&c.kind==="trap"&&turn>c.setTurn);
+ const i=mySpell.findIndex(c=>c&&c.name==="Kristallschild"&&playerTrapReady538(c));
  if(i<0||crystalShield)return Promise.resolve(false);
  trapDecisionPending205=true;const overlay=$("trapChoice205");overlay.hidden=false;$("end").disabled=true;
  return new Promise(resolve=>{
@@ -8714,7 +8749,7 @@ function offerCrystalShield205(){
  });
 }
 async function offerArcaneRecoil206(attacker){
- const i=mySpell.findIndex(c=>c&&c.name==="Arkaner Rückschlag"&&c.kind==="trap"&&turn>c.setTurn);
+ const i=mySpell.findIndex(c=>c&&c.name==="Arkaner Rückschlag"&&playerTrapReady538(c));
  if(i<0||!attacker)return false;
  trapDecisionPending205=true;const overlay=$("recoilChoice206");overlay.hidden=false;$("end").disabled=true;
  return new Promise(resolve=>{
@@ -8736,7 +8771,7 @@ async function offerArcaneRecoil206(attacker){
  });
 }
 async function offerShadowFetter212(attacker){
- const i=mySpell.findIndex(c=>c&&c.name==="Schattenfessel"&&c.kind==="trap"&&turn>c.setTurn);
+ const i=mySpell.findIndex(c=>c&&c.name==="Schattenfessel"&&playerTrapReady538(c));
  if(i<0||!attacker)return false;
  trapDecisionPending205=true;const overlay=$("shadowChoice212");overlay.hidden=false;$("end").disabled=true;
  return new Promise(resolve=>{
@@ -8990,15 +9025,11 @@ async function opponentTurn(drawOnStart=true,showOpening=true){
   }
  }
  // Einzelne aktivierte Zauber wurden bereits mit ihrem originalen Kartenbild gezeigt.
- // KI legt Zauber und Fallen verdeckt in ihre vier Zauber-/Fallenzonen.
- // Für den Test von Arkaner Sturm bekommt sie bei Bedarf eine Karte aus dem Deck.
+ // KI legt Zauber und Fallen aus ihrer tatsächlichen Hand verdeckt in die freien Zonen.
+ // Ohne passende Handkarte bleibt die Zone frei: kein zusätzlicher Deckzug ohne Karteneffekt.
  const freeAiSpellZone=oppSpell.findIndex(x=>!x);
  if(freeAiSpellZone>=0){
-  let setIndex=aiHand.findIndex(x=>x.kind==="trap"||(x.kind==="spell"&&!x.ch3Hero&&!x.forestTribute&&!x.elaraOriginal&&!x.varekOriginal&&!x.noctisOriginal&&!x.seraphineOriginal&&!x.rivenOriginal&&!x.astraOriginal&&!x.eldricOriginal&&x.name!=="Flammenstoß"));
-  if(setIndex<0&&!ch3IsBoss()){
-    const deckIndex=aiDeck.findIndex(x=>x.kind==="trap"||(x.kind==="spell"&&!x.ch3Hero&&!x.forestTribute&&!x.elaraOriginal&&!x.varekOriginal&&!x.noctisOriginal&&!x.seraphineOriginal&&!x.rivenOriginal&&!x.astraOriginal&&!x.eldricOriginal&&x.name!=="Flammenstoß"));
-   if(deckIndex>=0){aiHand.push(aiDeck.splice(deckIndex,1)[0]);setIndex=aiHand.length-1;}
-  }
+  const setIndex=aiHand.findIndex(x=>x.kind==="trap"||(x.kind==="spell"&&!x.ch3Hero&&!x.forestTribute&&!x.elaraOriginal&&!x.varekOriginal&&!x.noctisOriginal&&!x.seraphineOriginal&&!x.rivenOriginal&&!x.astraOriginal&&!x.eldricOriginal&&x.name!=="Flammenstoß"));
   if(setIndex>=0){
    const from489=showOpening?document.querySelector('#oppHand .opponent-card-back:last-child')?.getBoundingClientRect():null;
    const setCard=aiHand.splice(setIndex,1)[0];
@@ -9078,7 +9109,7 @@ async function opponentTurn(drawOnStart=true,showOpening=true){
   const eligibleKaelTrapZones=mySpell.map((card,i)=>({card,i})).filter(({card})=>
    card&&card.kind==='trap'&&
    ['Siegelgegenstoß','Lichtreflexion','Runenbarriere'].includes(card.name)&&
-   turn>card.setTurn&&
+   playerTrapReady538(card)&&
    (card.name!=='Runenbarriere'||(target&&target.m&&!target.m.faceDown))
   );
   for(const {card,i} of eligibleKaelTrapZones){
@@ -9147,6 +9178,7 @@ $("end").onclick=async()=>{
  arcaneEndActionBusy491=true;
  try{
   myMon.forEach(m=>{if(m){m.tempAtkBonus=-(m.permanentAtkPenalty||0);m.tempDefBonus=0;m.maxAttacksPerTurn=1;m.attacksThisTurn=0}});
+  playerTrapWaitForOwnTurn538=true;
   turn++;phase="main1";normalSummonUsed=false;
   // v4.94: Der normale Kartenzug beginnt erst nach dem vollständigen KI-Zug.
   log("Die gegnerische KI ist am Zug.");
@@ -9159,6 +9191,7 @@ $("end").onclick=async()=>{
     document.querySelector('main')?.classList.add('arcane-ai-busy-491');
     await arcaneTurnSplash489('DU BIST AM ZUG','Jetzt ziehst du deine neue Karte');
     if(myLP>0&&oppLP>0){
+     playerTrapWaitForOwnTurn538=false;
      const drawn=drawPile.shift();
      if(drawn){hand.push(drawn);newlyDrawnCard=drawn;log("Du ziehst "+drawn.name+". Du bist am Zug.");}
      else log("Dein Deck ist leer. Du bist am Zug.");
@@ -9170,9 +9203,12 @@ $("end").onclick=async()=>{
   console.error('KI-Zug fehlgeschlagen:',error);
   log('Fehler beim Gegnerzug: '+String(error?.message||error));
  }finally{
+  const refreshTrapClock=playerTrapWaitForOwnTurn538;
+  playerTrapWaitForOwnTurn538=false;
   arcaneEndActionBusy491=false;
   document.querySelector('main')?.classList.remove('arcane-ai-busy-491');
   document.getElementById('arcaneOpeningCaption489')?.remove();
+  if(refreshTrapClock&&myLP>0&&oppLP>0)render();
  }
 };
 
@@ -9391,8 +9427,8 @@ render();
  document.getElementById('myMon').addEventListener('click',function(e){
   if(e.target.closest('button,[data-zone-choice],[data-zone-action]'))return;
   const zone=e.target.closest('[data-index]');if(!zone)return;
-  const i=Number(zone.dataset.index),monster=myMon[i];
-  if(!monster||pendingTribute||pendingPlacement||pendingBlessingZone>=0)return;
+  const i=Number(zone.dataset.index),monster=myMon[i],openedTurn=turn;
+  if(!monster||pendingTribute||pendingPlacement||pendingBlessingZone>=0||arcaneEndActionBusy491||arcaneCoinTossActive485||arcaneOpponentAttackBusy492||trapDecisionPending205||myLP<=0||oppLP<=0)return;
   e.preventDefault();e.stopImmediatePropagation();if(picker&&picker.dataset.zone===String(i)){close();return;}close();chosenMonster=i;
   picker=document.createElement('div');picker.className='monster-position-picker';picker.dataset.zone=String(i);
   const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='✕';dismiss.setAttribute('aria-label','Schließen');dismiss.addEventListener('click',ev=>{ev.stopPropagation();close();});picker.appendChild(dismiss);
@@ -9402,11 +9438,9 @@ render();
   }
   for(const [mode,label] of [['attack','⚔ Angriff'],['defense','🛡 Verteidigung']]){
    const button=document.createElement('button');button.type='button';button.textContent=label;
-   button.disabled=!isMainPhase()||monster.summonedTurn===turn||(monster.faceDown?mode!=='attack':monster.position===mode);
+   button.disabled=!!monsterPositionBlocked537(i,monster,mode,openedTurn);
    button.addEventListener('click',function(ev){
-    ev.stopPropagation();if(!isMainPhase()||monster.summonedTurn===turn||(monster.faceDown&&mode!=='attack'))return;
-    monster.position=mode;monster.faceDown=false;close();render();
-    log(monster.name+' wechselt in die offene '+(mode==='attack'?'Angriffsposition.':'Verteidigungsposition.'));
+    ev.stopPropagation();close();changeMonsterPosition537(i,monster,mode,openedTurn);
    });picker.appendChild(button);
   }
   if(monster.summonedTurn===turn){const note=document.createElement('span');note.textContent='Erst im nächsten Zug wechselbar';note.style.cssText='color:#ffe5a2;font-size:11px;align-self:center;padding:0 4px';picker.appendChild(note);}
@@ -11927,7 +11961,7 @@ function showExtraMap469(ch,selectedIndex){
 </script>
 <script src="story-difficulty-v435.js?v=502"></script>
 <script>window.ARCANE_CHRONORESONANZ_436?.install();
-(function(){const b=document.getElementById("activate"),previous=b.onclick;b.onclick=function(...args){const i=chosenSpell,c=mySpell[i];if(!c?.forestTribute)return previous.apply(this,args);if(!isMainPhase()){log("Nur in der Hauptphase aktivierbar.");return}if(c.kind==="trap"&&turn<=c.setTurn){log("Falle erst ab deinem nächsten Zug aktivierbar.");return}if(!window.ARCANE_WURZELHERZ_496.spellEffect(c,forestContext496())){log(c.name+": Voraussetzungen nicht erfüllt.");return}sendToGraveyard(c);mySpell[i]=null;chosenSpell=-1;render();log(c.name+" wurde aktiviert.");};})();</script>
+(function(){const b=document.getElementById("activate"),previous=b.onclick;b.onclick=function(...args){const i=chosenSpell,c=mySpell[i];if(!c?.forestTribute)return previous.apply(this,args);if(manualSpellBlocked538()){log("Im Moment können keine Zauber oder Fallen manuell aktiviert werden.");return}if(!isMainPhase()){log("Nur in der Hauptphase aktivierbar.");return}if(c.kind==="trap"&&!playerTrapReady538(c)){log("Falle erst ab deinem nächsten Zug aktivierbar.");return}if(!window.ARCANE_WURZELHERZ_496.spellEffect(c,forestContext496())){log(c.name+": Voraussetzungen nicht erfüllt.");return}sendToGraveyard(c);mySpell[i]=null;chosenSpell=-1;render();log(c.name+" wurde aktiviert.");};})();</script>
 <script src="first-play-tutorial-v449.js?v=450"></script>
 <script src="character-stories-v454.js?v=495"></script>
 

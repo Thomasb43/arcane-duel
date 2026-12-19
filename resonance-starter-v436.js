@@ -104,7 +104,7 @@ function install(){
  function playEffect(c,slot){
   const own=myMon.filter(m=>m&&!m.faceDown),tuners=own.filter(m=>m.resonanceShop&&m.resonator),bosses=own.filter(m=>m.resonanceShop&&m.resonance);
   const used=()=>{sendToGraveyard(c);mySpell[slot]=null;chosenSpell=-1;render()};
-  if(c.kind==='trap'&&turn<=c.setTurn){log('Diese Falle kann erst ab deinem nächsten Zug manuell aktiviert werden.');return;}
+  if(c.kind==='trap'&&!playerTrapReady538(c)){log('Diese Falle kann erst ab deinem nächsten Zug manuell aktiviert werden.');return;}
   switch(c.fx){
    case 'draw':{
     const limit=tuners.length?2:1;let n=0;
@@ -146,6 +146,7 @@ function install(){
  activateButton.onclick=function(...args){
   const card=chosenSpell>=0?mySpell[chosenSpell]:null;
   if(!card?.resonanceShop)return oldClick.apply(this,args);
+  if(manualSpellBlocked538()){log("Im Moment können keine Zauber oder Fallen manuell aktiviert werden.");return;}
   if(!isMainPhase()){log('Zauber und Fallen können nur in einer Hauptphase aktiviert werden.');return;}
   playEffect(card,chosenSpell);
  };
